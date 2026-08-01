@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>당신의 집 취향 DNA는? | 집 취향 DNA 테스트</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #F4F4F2;
+    --card: #FFFFFF;
+    --ink: #1A1A1A;
+    --ink-soft: #6E6E6C;
+    --accent: #FF4B3E;
+    --accent-light: #FFE3E0;
+    --line: #E9E9E6;
+
+    --c-minimal: #C9C2B4;
+    --c-wood: #A9713D;
+    --c-modern: #26241F;
+    --c-vintage: #7C2F35;
+    --c-pastel: #E7AEC0;
+    --c-industrial: #55636B;
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Noto Sans KR', sans-serif;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:32px 16px;
+    line-height:1.6;
+  }
+
+  .display-font{ font-weight:900; letter-spacing:-.01em; }
+
+  .app-card{
+    width:100%;
+    max-width:560px;
+    background:var(--card);
+    border-radius:20px;
+    box-shadow:0 20px 60px rgba(0,0,0,0.10), 0 2px 8px rgba(0,0,0,0.05);
+    padding:44px 36px 36px;
+    position:relative;
+    overflow:hidden;
+    border-top:6px solid var(--accent);
+  }
+
+  .screen{ display:none; animation:fadeUp .5s ease; }
+  .screen.active{ display:block; }
+
+  @keyframes fadeUp{
+    from{ opacity:0; transform:translateY(10px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+
+  .eyebrow{
+    font-size:13px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--accent);
+    font-weight:700;
+    margin-bottom:14px;
+  }
+
+  /* ---------- Intro ---------- */
+  .logo-mark{
+    width:52px; height:28px; margin-bottom:18px;
+  }
+
+  .intro-title{
+    font-size:32px;
+    line-height:1.35;
+    margin:0 0 14px;
+  }
+
+  .intro-sub{
+    color:var(--ink-soft);
+    font-size:16px;
+    margin:0 0 26px;
+  }
+
+  .teaser-row{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom:8px;
+  }
+  .teaser-dot{
+    width:16px; height:16px; border-radius:6px; flex-shrink:0;
+  }
+  .teaser-caption{
+    font-size:13px;
+    color:var(--ink-soft);
+    margin:0 0 32px;
+  }
+
+  .meta-row{
+    display:flex; gap:18px; margin-bottom:32px; flex-wrap:wrap;
+  }
+  .meta-item{
+    font-size:13px; color:var(--ink-soft);
+    background:var(--bg);
+    padding:8px 14px;
+    border-radius:100px;
+    border:1px solid var(--line);
+  }
+
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center;
+    border:none; cursor:pointer;
+    font-family:'Noto Sans KR', sans-serif;
+    font-size:16px;
+    border-radius:100px;
+    padding:15px 28px;
+    transition:transform .15s ease, box-shadow .15s ease, background .15s ease;
+  }
+  .btn:focus-visible{ outline:2px solid var(--accent); outline-offset:3px; }
+  .btn-primary{
+    background:var(--accent); color:#fff; width:100%;
+    box-shadow:0 8px 20px rgba(255,75,62,0.28);
+  }
+  .btn-primary:hover{ transform:translateY(-2px); box-shadow:0 12px 26px rgba(255,75,62,0.34); }
+  .btn-ghost{
+    background:transparent; color:var(--ink); border:1px solid var(--line);
+  }
+  .btn-ghost:hover{ background:var(--accent-light); border-color:var(--accent-light); }
+
+  .credit{
+    margin-top:22px; font-size:12.5px; color:var(--ink-soft); text-align:center;
+  }
+
+  /* ---------- Quiz ---------- */
+  .chip-strip{
+    display:flex; gap:7px; margin-bottom:30px; flex-wrap:wrap;
+  }
+  .chip{
+    width:24px; height:24px; border-radius:7px;
+    border:1.5px dashed var(--line);
+    transition:all .35s ease;
+  }
+  .chip.active{
+    border:1.5px solid var(--accent);
+    background:var(--accent-light);
+    animation:pulse 1.4s ease-in-out infinite;
+  }
+  .chip.filled{
+    border:none;
+  }
+  @keyframes pulse{
+    0%,100%{ transform:scale(1); } 50%{ transform:scale(1.12); }
+  }
+
+  .q-title{
+    font-size:23px;
+    line-height:1.5;
+    margin:0 0 26px;
+  }
+
+  .options{
+    display:flex; flex-direction:column; gap:12px;
+  }
+  .option-btn{
+    text-align:left;
+    background:var(--bg);
+    border:1.5px solid var(--line);
+    border-radius:16px;
+    padding:16px 20px;
+    font-family:'Noto Sans KR', sans-serif;
+    font-size:15.5px;
+    color:var(--ink);
+    cursor:pointer;
+    transition:transform .15s ease, border-color .15s ease, background .15s ease;
+  }
+  .option-btn:hover{
+    border-color:var(--accent);
+    background:var(--accent-light);
+    transform:translateX(3px);
+  }
+  .option-btn:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+  .option-btn.selected{
+    border-color:var(--accent);
+    background:var(--accent-light);
+    transform:translateX(3px);
+  }
+  .option-btn:disabled{ cursor:default; }
+
+  .quiz-footer-note{
+    margin-top:22px; font-size:12.5px; color:var(--ink-soft); text-align:center;
+  }
+
+  /* ---------- Result ---------- */
+  .result-badge{
+    width:64px; height:64px; border-radius:18px;
+    margin-bottom:18px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:26px;
+  }
+  .result-title{
+    font-size:30px; margin:0 0 6px;
+  }
+  .result-tagline{
+    color:var(--ink-soft); font-style:italic; margin:0 0 26px; font-size:15px;
+  }
+
+  .section-label{
+    font-size:13px; font-weight:700; letter-spacing:.06em;
+    color:var(--accent); margin:0 0 12px;
+  }
+
+  .bar-stack{
+    display:flex; width:100%; height:14px; border-radius:100px; overflow:hidden;
+    margin-bottom:8px; background:var(--line);
+  }
+  .bar-segment{ height:100%; transition:width .6s ease; }
+  .bar-legend{
+    display:flex; flex-wrap:wrap; gap:10px 16px; margin-bottom:28px;
+  }
+  .bar-legend-item{
+    display:flex; align-items:center; gap:6px; font-size:12.5px; color:var(--ink-soft);
+  }
+  .bar-legend-dot{ width:9px; height:9px; border-radius:3px; flex-shrink:0; }
+
+  .result-desc{
+    font-size:15.5px; margin:0 0 28px; color:var(--ink);
+  }
+
+  .reason-summary{
+    font-size:14.5px; color:var(--ink-soft); margin:0 0 12px;
+  }
+  .reason-list{
+    list-style:none; margin:0 0 28px; padding:0;
+    display:flex; flex-direction:column; gap:8px;
+  }
+  .reason-list li{
+    background:var(--bg);
+    border-left:3px solid var(--accent);
+    border-radius:8px;
+    padding:10px 14px;
+    font-size:14px;
+    color:var(--ink);
+  }
+
+  .tag-row{
+    display:flex; flex-wrap:wrap; gap:8px; margin-bottom:32px;
+  }
+  .tag{
+    font-size:13px;
+    background:var(--accent-light);
+    color:var(--accent);
+    padding:7px 14px;
+    border-radius:100px;
+  }
+
+  .link-row{
+    display:flex; flex-direction:column; gap:10px; margin-bottom:28px;
+  }
+  .link-card{
+    display:flex; align-items:center; justify-content:space-between;
+    background:var(--bg);
+    border:1.5px solid var(--line);
+    border-radius:16px;
+    padding:15px 20px;
+    text-decoration:none;
+    color:var(--ink);
+    transition:transform .15s ease, border-color .15s ease, background .15s ease;
+  }
+  .link-card:hover{
+    border-color:var(--accent);
+    background:var(--accent-light);
+    transform:translateX(3px);
+  }
+  .link-card:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+  .link-card-text{ display:flex; flex-direction:column; gap:2px; }
+  .link-card-title{ font-size:15px; font-weight:700; }
+  .link-card-sub{ font-size:12.5px; color:var(--ink-soft); }
+  .link-card-arrow{ font-size:18px; color:var(--accent); flex-shrink:0; margin-left:12px; }
+
+  .result-btn-row{
+    display:flex; gap:10px; flex-wrap:wrap;
+  }
+  .result-btn-row .btn{ flex:1; min-width:140px; }
+
+  .toast{
+    position:fixed; left:50%; bottom:28px; transform:translateX(-50%) translateY(20px);
+    background:var(--ink); color:#fff; padding:11px 20px; border-radius:100px;
+    font-size:13.5px; opacity:0; pointer-events:none; transition:all .3s ease;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  @media (max-width:480px){
+    .app-card{ padding:32px 22px 26px; border-radius:22px; }
+    .intro-title{ font-size:26px; }
+    .q-title{ font-size:19px; }
+    .result-title{ font-size:24px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation:none !important; transition:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-card">
+
+  <!-- ================= INTRO ================= -->
+  <section class="screen active" id="screen-intro">
+    <svg class="logo-mark" viewBox="0 0 52 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M2 2C12 2 12 14 26 14C40 14 40 2 50 2" stroke="#FF4B3E" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M2 26C12 26 12 14 26 14C40 14 40 26 50 26" stroke="#1A1A1A" stroke-width="2.4" stroke-linecap="round"/>
+      <circle cx="14" cy="7.6" r="2.4" fill="#1A1A1A"/>
+      <circle cx="38" cy="20.4" r="2.4" fill="#FF4B3E"/>
+    </svg>
+
+    <p class="eyebrow">집 취향 DNA 테스트</p>
+    <h1 class="intro-title display-font">당신의 집 취향<br>DNA는?</h1>
+    <p class="intro-sub">9가지 질문으로 알아보는 나만의 인테리어 유전자.<br>솔직하게 고를수록 결과가 더 정확해져요.</p>
+
+    <div class="teaser-row" id="teaserRow"></div>
+    <p class="teaser-caption">미니멀부터 인더스트리얼까지, 6가지 취향 DNA 중 당신은?</p>
+
+    <div class="meta-row">
+      <span class="meta-item">질문 9개</span>
+      <span class="meta-item">약 2분 소요</span>
+      <span class="meta-item">결과 유형 6가지</span>
+    </div>
+
+    <button class="btn btn-primary" onclick="startTest()">DNA 검사 시작하기</button>
+    <p class="credit">집스타그램 9년차 마켓터가 만든 감성 테스트 · 우리 집도 하나의 작품이니까</p>
+  </section>
+
+  <!-- ================= QUIZ ================= -->
+  <section class="screen" id="screen-quiz">
+    <p class="eyebrow" id="qEyebrow">Q1 / 9</p>
+    <div class="chip-strip" id="chipStrip"></div>
+    <h2 class="q-title display-font" id="qTitle"></h2>
+    <div class="options" id="qOptions"></div>
+    <p class="quiz-footer-note">답변마다 당신의 취향 DNA가 조금씩 채워지고 있어요</p>
+  </section>
+
+  <!-- ================= RESULT ================= -->
+  <section class="screen" id="screen-result">
+    <p class="eyebrow">검사 결과</p>
+    <div class="result-badge" id="resultBadge"></div>
+    <h2 class="result-title display-font" id="resultTitle"></h2>
+    <p class="result-tagline" id="resultTagline"></p>
+
+    <p class="section-label">나의 취향 DNA 구성</p>
+    <div class="bar-stack" id="barStack"></div>
+    <div class="bar-legend" id="barLegend"></div>
+
+    <p class="section-label">이런 사람이에요</p>
+    <p class="result-desc" id="resultDesc"></p>
+
+    <p class="section-label">이 결과가 나온 이유</p>
+    <p class="reason-summary" id="reasonSummary"></p>
+    <ul class="reason-list" id="reasonList"></ul>
+
+    <p class="section-label">찰떡궁합 아이템 &amp; 키워드</p>
+    <div class="tag-row" id="tagRow"></div>
+
+    <p class="section-label">더 알아보기</p>
+    <div class="link-row">
+      <a class="link-card" href="https://www.instagram.com/?hl=ko" target="_blank" rel="noopener noreferrer">
+        <span class="link-card-text">
+          <span class="link-card-title">내 취향에 맞는 홈스타일링 보러가기</span>
+          <span class="link-card-sub">Instagram</span>
+        </span>
+        <span class="link-card-arrow">→</span>
+      </a>
+      <a class="link-card" href="https://www.coupang.com/" target="_blank" rel="noopener noreferrer">
+        <span class="link-card-text">
+          <span class="link-card-title">이 취향에 어울리는 제품 쇼핑하기</span>
+          <span class="link-card-sub">Coupang · 로켓배송</span>
+        </span>
+        <span class="link-card-arrow">→</span>
+      </a>
+    </div>
+
+    <div class="result-btn-row">
+      <button class="btn btn-ghost" onclick="copyResult()">결과 복사하기</button>
+      <button class="btn btn-primary" onclick="startTest()">다시 테스트하기</button>
+    </div>
+    <p class="credit">집스타그램 9년차 마켓터가 만든 감성 테스트</p>
+  </section>
+
+</div>
+
+<div class="toast" id="toast">결과가 복사됐어요!</div>
+
+<script>
+  // ---------------- 데이터: 6가지 취향 DNA 유형 ----------------
+  const TYPES = {
+    minimal: {
+      name: '미니멀 화이트형',
+      tagline: '비움으로 완성하는 사람',
+      color: '#C9C2B4',
+      textOn: '#1A1A1A',
+      icon: '◻︎',
+      desc: '군더더기 없는 여백을 사랑하는 타입이에요. 색과 소품을 최소한으로 줄일수록 공간이 편안해진다고 믿고, 정리와 정돈 자체를 하나의 인테리어로 여기죠. 화이트와 그레이 톤만으로도 충분히 완성도 있는 집을 만들어낼 수 있는 감각의 소유자예요.',
+      tags: ['화이트 톤', '오픈 셀빙', '무광 세라믹', '여백의 미']
+    },
+    wood: {
+      name: '우드톤 내추럴형',
+      tagline: '자연을 집 안으로 들이는 사람',
+      color: '#A9713D',
+      textOn: '#FFFFFF',
+      icon: '🌿',
+      desc: '나무 결과 초록빛 식물에 마음이 편안해지는 타입이에요. 차갑고 매끈한 것보다 손길이 느껴지는 자연 소재를 선호하고, 집이 사람을 닮은 온기를 품고 있길 바라죠. 원목 가구와 싱그러운 식물이 잘 어울리는 공간의 주인공이에요.',
+      tags: ['원목 가구', '내추럴 러그', '플랜테리어', '자연광']
+    },
+    modern: {
+      name: '모던 블랙&베이지형',
+      tagline: '선이 분명한 공간을 사랑하는 사람',
+      color: '#26241F',
+      textOn: '#FFFFFF',
+      icon: '◆',
+      desc: '컬러와 소재의 대비를 즐기는 도시적인 감각파예요. 블랙과 베이지처럼 절제된 색 조합으로 공간에 무게감을 주는 걸 좋아하고, 정돈된 라인과 시크한 무드를 추구하죠. 소품 하나에도 확실한 기준이 있는 타입이에요.',
+      tags: ['블랙 프레임', '베이지 패브릭', '아트 포스터', '시크 무드']
+    },
+    vintage: {
+      name: '빈티지 무드형',
+      tagline: '시간이 쌓인 공간을 사랑하는 사람',
+      color: '#7C2F35',
+      textOn: '#FFFFFF',
+      icon: '🕰',
+      desc: '반짝이는 새것보다 세월의 흔적과 이야기가 담긴 물건에 마음이 가는 타입이에요. 벼룩시장과 앤틱 마켓을 그냥 지나치지 못하고, 하나뿐인 소품으로 나만의 공간을 완성해가는 걸 즐기죠. 집 안 곳곳에 당신만의 이야기가 숨어 있어요.',
+      tags: ['앤틱 마켓', '클래식 조명', '패턴 패브릭', '빈티지 소품']
+    },
+    pastel: {
+      name: '파스텔 홈카페형',
+      tagline: '집을 카페처럼 꾸미는 사람',
+      color: '#E7AEC0',
+      textOn: '#1A1A1A',
+      icon: '☁︎',
+      desc: '사랑스럽고 아기자기한 무드에 진심인 감성파예요. 집에서도 카페 같은 순간을 만들고 싶어서 컵 하나, 조명 하나에도 정성을 들이죠. 눈으로 보기만 해도 기분이 좋아지는 공간을 만드는 데 탁월한 감각이 있어요.',
+      tags: ['파스텔 소품', '홈카페 세팅', '러블리 패브릭', '감성 조명']
+    },
+    industrial: {
+      name: '인더스트리얼 유니크형',
+      tagline: '남들과 다른 개성을 원하는 사람',
+      color: '#55636B',
+      textOn: '#FFFFFF',
+      icon: '⚙︎',
+      desc: '정형화된 스타일보다 나만의 개성을 있는 그대로 드러내는 걸 좋아하는 타입이에요. 러프한 소재와 예상 밖의 조합을 즐기고, 남들이 다 하지 않는 선택에서 오히려 매력을 느끼죠. 당신의 집은 어디서도 본 적 없는 공간이 될 거예요.',
+      tags: ['메탈 소재', '노출 콘크리트', 'DIY 소품', '유니크 조명']
+    }
+  };
+
+  // ---------------- 데이터: 9개 질문 ----------------
+  // 6개 유형이 9문항에 걸쳐 각 6회씩 고르게 등장하도록 설계 (질문마다 4개 유형만 선택지로 노출)
+  const QUESTIONS = [
+    {
+      text: '이사 후 가장 먼저 채우고 싶은 가구는?',
+      options: [
+        { text: '화이트 무드의 심플한 소파', type: 'minimal' },
+        { text: '따뜻한 느낌의 원목 다이닝 테이블', type: 'wood' },
+        { text: '블랙 메탈 프레임 선반', type: 'modern' },
+        { text: '파스텔 컬러의 벨벳 스툴', type: 'pastel' }
+      ]
+    },
+    {
+      text: '홈스타그램 계정 중 저장(스크랩)을 가장 많이 하는 스타일은?',
+      options: [
+        { text: '우드톤 가득한 스칸디나비아 감성', type: 'wood' },
+        { text: '블랙&베이지의 모던 시크 인테리어', type: 'modern' },
+        { text: '세월의 흔적이 느껴지는 빈티지 앤틱 룸', type: 'vintage' },
+        { text: '콘크리트와 철제가 살아있는 인더스트리얼 로프트', type: 'industrial' }
+      ]
+    },
+    {
+      text: '주말 오후, 집에서 가장 하고 싶은 일은?',
+      options: [
+        { text: '불필요한 물건을 비우고 미니멀하게 정리하기', type: 'minimal' },
+        { text: '벼룩시장·빈티지샵 둘러보며 소품 득템하기', type: 'vintage' },
+        { text: '홈카페 세팅하고 감성 사진 찍기', type: 'pastel' },
+        { text: '가구를 셀프 리폼하거나 DIY 작업하기', type: 'industrial' }
+      ]
+    },
+    {
+      text: '옷장이나 수납장을 열었을 때 이상적인 모습은?',
+      options: [
+        { text: '색상 없이 화이트·그레이 계열로 통일', type: 'minimal' },
+        { text: '결 살아있는 원목 수납함과 트레이', type: 'wood' },
+        { text: '블랙 행거와 각 잡힌 정리함', type: 'modern' },
+        { text: '파스텔 컬러 소품함으로 아기자기하게', type: 'pastel' }
+      ]
+    },
+    {
+      text: '침구·패브릭을 고를 때 가장 먼저 보는 기준은?',
+      options: [
+        { text: '도시적인 느낌의 블랙 또는 딥그레이', type: 'modern' },
+        { text: '클래식한 패턴이나 자수가 들어간 원단', type: 'vintage' },
+        { text: '러블리한 파스텔톤 패브릭', type: 'pastel' },
+        { text: '데님·캔버스처럼 러프한 소재', type: 'industrial' }
+      ]
+    },
+    {
+      text: '가장 끌리는 조명 스타일은?',
+      options: [
+        { text: '군더더기 없는 화이트 펜던트 조명', type: 'minimal' },
+        { text: '나뭇결이 그대로 보이는 우드 스탠드 조명', type: 'wood' },
+        { text: '클래식한 황동 샹들리에나 앤틱 램프', type: 'vintage' },
+        { text: '노출 전구가 매력적인 인더스트리얼 조명', type: 'industrial' }
+      ]
+    },
+    {
+      text: '집들이 선물로 가장 받고 싶은 아이템은?',
+      options: [
+        { text: '튼튼한 원목 트레이나 도마 세트', type: 'wood' },
+        { text: '세련된 블랙 화병이나 오브제', type: 'modern' },
+        { text: '파스텔 컬러 홈카페 잔 세트', type: 'pastel' },
+        { text: '감각적인 금속 소재 캔들홀더', type: 'industrial' }
+      ]
+    },
+    {
+      text: '집 벽에 뭔가를 하나 건다면?',
+      options: [
+        { text: '아무것도 걸지 않고 여백 그대로', type: 'minimal' },
+        { text: '블랙 프레임의 모던 아트 포스터', type: 'modern' },
+        { text: '세월이 느껴지는 빈티지 그림이나 거울', type: 'vintage' },
+        { text: '철제 행잉 선반이나 소품', type: 'industrial' }
+      ]
+    },
+    {
+      text: '선반 위에 놓였을 때 가장 마음에 드는 모습은?',
+      options: [
+        { text: '여백이 넉넉한 선반에 화이트 오브제 하나만', type: 'minimal' },
+        { text: '나뭇결이 살아있는 원목 트레이와 초록 화분', type: 'wood' },
+        { text: '손때 묻은 유리병과 앤틱 촛대', type: 'vintage' },
+        { text: '파스텔 컵과 러블리한 소품들이 옹기종기', type: 'pastel' }
+      ]
+    }
+  ];
+
+  // ---------------- 상태 ----------------
+  let current = 0;
+  let scores = {};
+  let picks = [];
+  let locked = false;
+
+  function resetState(){
+    current = 0;
+    picks = [];
+    locked = false;
+    scores = {};
+    Object.keys(TYPES).forEach(k => scores[k] = 0);
+  }
+
+  // ---------------- 인트로: 유형 힌트 점 렌더 ----------------
+  function renderTeaser(){
+    const row = document.getElementById('teaserRow');
+    row.innerHTML = Object.values(TYPES).map(t =>
+      `<span class="teaser-dot" style="background:${t.color}"></span>`
+    ).join('');
+  }
+
+  // ---------------- 화면 전환 ----------------
+  function showScreen(id){
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  function startTest(){
+    resetState();
+    showScreen('screen-quiz');
+    renderQuestion();
+  }
+
+  // ---------------- 퀴즈 렌더 ----------------
+  function renderChipStrip(){
+    const strip = document.getElementById('chipStrip');
+    strip.innerHTML = QUESTIONS.map((_, i) => {
+      if (picks[i]) {
+        const color = TYPES[picks[i].type].color;
+        return `<div class="chip filled" style="background:${color}"></div>`;
+      }
+      if (i === current) return `<div class="chip active"></div>`;
+      return `<div class="chip"></div>`;
+    }).join('');
+  }
+
+  function renderQuestion(){
+    locked = false;
+    document.getElementById('qEyebrow').textContent = `Q${current + 1} / ${QUESTIONS.length}`;
+    document.getElementById('qTitle').textContent = QUESTIONS[current].text;
+    renderChipStrip();
+
+    const optWrap = document.getElementById('qOptions');
+    optWrap.innerHTML = '';
+    QUESTIONS[current].options.forEach((opt, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'option-btn';
+      btn.textContent = opt.text;
+      btn.onclick = () => selectOption(idx, btn);
+      optWrap.appendChild(btn);
+    });
+  }
+
+  function selectOption(idx, btnEl){
+    if (locked) return;
+    locked = true;
+
+    const opt = QUESTIONS[current].options[idx];
+    scores[opt.type]++;
+    picks.push({ type: opt.type, text: opt.text });
+
+    document.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+    btnEl.classList.add('selected');
+    renderChipStrip();
+
+    setTimeout(() => {
+      current++;
+      if (current < QUESTIONS.length) {
+        renderQuestion();
+      } else {
+        showResult();
+      }
+    }, 380);
+  }
+
+  // ---------------- 결과 계산 & 렌더 ----------------
+  function computeWinner(){
+    let winner = null;
+    let max = -1;
+    Object.keys(TYPES).forEach(key => {
+      if (scores[key] > max) {
+        max = scores[key];
+        winner = key;
+      }
+    });
+    return winner;
+  }
+
+  function showResult(){
+    const winnerKey = computeWinner();
+    const type = TYPES[winnerKey];
+
+    document.getElementById('resultBadge').style.background = type.color;
+    document.getElementById('resultBadge').style.color = type.textOn;
+    document.getElementById('resultBadge').textContent = type.icon;
+    document.getElementById('resultTitle').textContent = type.name;
+    document.getElementById('resultTagline').textContent = type.tagline;
+    document.getElementById('resultDesc').textContent = type.desc;
+
+    // DNA 구성 비율 바
+    const total = QUESTIONS.length;
+    const sorted = Object.keys(TYPES)
+      .map(k => ({ key: k, score: scores[k] }))
+      .filter(t => t.score > 0)
+      .sort((a, b) => b.score - a.score);
+
+    document.getElementById('barStack').innerHTML = sorted.map(t =>
+      `<div class="bar-segment" style="width:${(t.score / total * 100)}%; background:${TYPES[t.key].color}"></div>`
+    ).join('');
+
+    document.getElementById('barLegend').innerHTML = sorted.map(t =>
+      `<span class="bar-legend-item"><span class="bar-legend-dot" style="background:${TYPES[t.key].color}"></span>${TYPES[t.key].name} ${Math.round(t.score / total * 100)}%</span>`
+    ).join('');
+
+    // 결과 이유
+    const matchedPicks = picks.filter(p => p.type === winnerKey).map(p => p.text);
+    document.getElementById('reasonSummary').textContent =
+      `총 ${total}개 질문 중 ${scores[winnerKey]}개의 답변에서 '${type.name}' 성향이 뚜렷하게 나타났어요.`;
+    document.getElementById('reasonList').innerHTML = matchedPicks.slice(0, 3).map(t =>
+      `<li>“${t}”</li>`
+    ).join('');
+
+    // 추천 키워드
+    document.getElementById('tagRow').innerHTML = type.tags.map(t =>
+      `<span class="tag">#${t}</span>`
+    ).join('');
+
+    showScreen('screen-result');
+  }
+
+  // ---------------- 결과 복사 ----------------
+  function copyResult(){
+    const winnerKey = computeWinner();
+    const type = TYPES[winnerKey];
+    const text = `나의 집 취향 DNA는 "${type.name}"! (${type.tagline}) 🏠 당신의 취향 DNA도 확인해보세요.`;
+
+    const showToast = () => {
+      const toast = document.getElementById('toast');
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 1800);
+    };
+
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(showToast).catch(() => fallbackCopy(text, showToast));
+    } else {
+      fallbackCopy(text, showToast);
+    }
+  }
+
+  function fallbackCopy(text, cb){
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    cb();
+  }
+
+  // ---------------- 초기화 ----------------
+  renderTeaser();
+</script>
+
+</body>
+</html>
